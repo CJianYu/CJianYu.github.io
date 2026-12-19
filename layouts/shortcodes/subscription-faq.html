@@ -1,0 +1,8 @@
+{{ .Inner | markdownify }}
+{{ $items := slice }}
+{{ range after 1 (split .Inner "### ") }}
+  {{ $lines := split . "\n" }}
+  {{ $answer := delimit (after 1 $lines) "\n" | markdownify | plainify }}
+  {{ $items = $items | append (dict "@type" "Question" "name" (index $lines 0) "acceptedAnswer" (dict "@type" "Answer" "text" $answer)) }}
+{{ end }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "FAQPage" "mainEntity" $items | jsonify | safeJS }}</script>
